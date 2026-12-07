@@ -1,3 +1,4 @@
 body { font-family: system-ui, sans-serif; background: #1d2030; color: #eef; margin: 0; }
 main { max-width: 32rem; margin: 4rem auto; padding: 0 1rem; text-align: center; }
 button { border: 0; border-radius: 999px; padding: 0.7rem 1.4rem; font-weight: 700; background: #7ee0b5; color: #102; cursor: pointer; }
+button.secondary { background: #3a3f5c; color: #eef; margin-left: 0.5rem; }
