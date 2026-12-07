@@ -1,0 +1,7 @@
+{
+  "name": "ct-sandbox",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/check.mjs"
+  }
+}
