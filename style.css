@@ -1,4 +1,21 @@
-body { font-family: system-ui, sans-serif; background: #1d2030; color: #eef; margin: 0; }
+:root {
+  --bg: #f5f6fb;
+  --text: #1d2030;
+  --btn-bg: #1f9d6b;
+  --btn-text: #ffffff;
+  --btn2-bg: #dfe2f0;
+  --btn2-text: #1d2030;
+}
+:root[data-theme="dark"] {
+  --bg: #1d2030;
+  --text: #eeeeff;
+  --btn-bg: #7ee0b5;
+  --btn-text: #110022;
+  --btn2-bg: #3a3f5c;
+  --btn2-text: #eeeeff;
+}
+body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; }
 main { max-width: 32rem; margin: 4rem auto; padding: 0 1rem; text-align: center; }
-button { border: 0; border-radius: 999px; padding: 0.7rem 1.4rem; font-weight: 700; background: #7ee0b5; color: #102; cursor: pointer; }
-button.secondary { background: #3a3f5c; color: #eef; margin-left: 0.5rem; }
+button { border: 0; border-radius: 999px; padding: 0.7rem 1.4rem; font-weight: 700; background: var(--btn-bg); color: var(--btn-text); cursor: pointer; }
+button.secondary { background: var(--btn2-bg); color: var(--btn2-text); margin-left: 0.5rem; }
+#theme-toggle { position: fixed; top: 1rem; right: 1rem; margin: 0; }
