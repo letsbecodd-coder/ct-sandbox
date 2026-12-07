@@ -4,6 +4,7 @@ name: 자동 검사
 on:
   push:
   pull_request:
+  workflow_dispatch: # AI 제작이 만든 브랜치에서 직접 시작
 
 permissions:
   contents: read
