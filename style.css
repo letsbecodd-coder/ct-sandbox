@@ -19,3 +19,4 @@ main { max-width: 32rem; margin: 4rem auto; padding: 0 1rem; text-align: center;
 button { border: 0; border-radius: 999px; padding: 0.7rem 1.4rem; font-weight: 700; background: var(--btn-bg); color: var(--btn-text); cursor: pointer; }
 button.secondary { background: var(--btn2-bg); color: var(--btn2-text); margin-left: 0.5rem; }
 #theme-toggle { position: fixed; top: 1rem; right: 1rem; margin: 0; }
+h1 { font-size: clamp(2rem, 9vw, 3rem); line-height: 1.2; overflow-wrap: anywhere; }
