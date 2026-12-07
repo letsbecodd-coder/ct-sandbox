@@ -11,7 +11,6 @@ permissions:
   pull-requests: write
   issues: write
   id-token: write
-  actions: write # 만든 브랜치에 자동 검사를 직접 시작하려고
 
 jobs:
   build:
@@ -44,25 +43,30 @@ jobs:
             --allowedTools "Edit,Write,Read,Glob,Grep,Bash(npm run check),Bash(git status),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git checkout:*)"
             --disallowedTools "Edit(.github/**),Write(.github/**),Edit(CLAUDE.md),Write(CLAUDE.md),Bash(curl:*),Bash(wget:*)"
 
-      # AI가 올린 브랜치로 PR 만들기 (이미 있으면 건너뜀) + 자동 검사 시작
-      # (기본 키로 올린 커밋은 다른 검사를 자동으로 깨우지 않아서, 검사를 직접 시작해요)
+      # AI가 올린 브랜치로 PR 만들기 (이미 있으면 건너뜀)
+      # PR은 대표님 토큰(CT_BOT_TOKEN, 이 저장소 PR 만들기 전용)으로 만들어요:
+      # 기본 키로 만들면 GitHub가 자동 검사를 정상 경로로 안 붙여서 main 잠금을 못 통과해요.
       - name: PR 만들기
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_TOKEN: ${{ secrets.CT_BOT_TOKEN }}
           N: ${{ github.event.issue.number }}
           TITLE: ${{ github.event.issue.title }}
         run: |
-          BR=$(gh api "repos/$GITHUB_REPOSITORY/branches?per_page=100" --paginate --jq '.[].name' \
-            | grep -E "^(claude/)?issue-$N(-|$)" | sort | tail -n 1 || true)
+          BR=$(gh api "repos/$GITHUB_REPOSITORY/branches?per_page=100" --paginate --jq '.[].name'             | grep -E "^(claude/)?issue-$N(-|$)" | sort | tail -n 1 || true)
           if [ -z "$BR" ]; then
             gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "⚠️ AI가 올린 브랜치를 찾지 못했어요 (바뀐 게 없었을 수 있어요). 실행 기록을 확인해 주세요."
             exit 1
           fi
           echo "브랜치: $BR"
-          if [ -z "$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BR" --state open --json number --jq '.[0].number')" ]; then
-            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BR" --title "🤖 $TITLE" \
-              --body "이슈 #$N 자동 제작 결과예요. 자동 검사와 미리보기를 확인한 뒤 CommandTalk에서 합치기를 승인해 주세요.
+          if [ -z "$PR_TOKEN" ]; then
+            gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "⚠️ 저장소 비밀 값 CT_BOT_TOKEN이 없어서 PR을 못 만들었어요. 브랜치: $BR"
+            exit 1
+          fi
+          if [ -n "$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BR" --state open --json number --jq '.[0].number')" ]; then
+            echo "이미 PR이 있어요: $BR"
+            exit 0
+          fi
+          GH_TOKEN="$PR_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BR" --title "🤖 $TITLE"             --body "이슈 #$N 자동 제작 결과예요. 자동 검사와 미리보기를 확인한 뒤 CommandTalk에서 합치기를 승인해 주세요.
 
           Closes #$N"
-          fi
-          gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref "$BR"
